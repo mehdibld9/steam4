@@ -8,7 +8,7 @@ import { Download, Star, Loader2 } from 'lucide-react';
 import type { ToolWithStats } from '@shared/schema';
 
 export default function Home() {
-  const { data: tools, isLoading } = useQuery<ToolWithStats[]>({
+  const { data: tools, isLoading, isError, error } = useQuery<ToolWithStats[]>({
     queryKey: ['/api/tools'],
     queryFn: async () => {
       const { data: toolsData, error: toolsError } = await supabase
@@ -91,6 +91,11 @@ export default function Home() {
             <div className="flex justify-center items-center py-20">
               <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
+          ) : isError ? (
+            <div className="text-center py-20" role="alert">
+              <p className="text-destructive text-lg">Could not load tools</p>
+              <p className="text-sm text-muted-foreground mt-2">{error.message}</p>
+            </div>
           ) : tools && tools.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {tools.map((tool) => (
@@ -140,7 +145,9 @@ export default function Home() {
           ) : (
             <div className="text-center py-20">
               <p className="text-muted-foreground text-lg">No tools available yet</p>
-              <p className="text-sm text-muted-foreground mt-2">Check back soon for gaming tools!</p>
+              <p className="text-sm text-muted-foreground mt-2">
+                Add a row to the Supabase tools table and set visible to true.
+              </p>
             </div>
           )}
         </div>
